@@ -12,10 +12,11 @@ jobs:
   syntax:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Bash syntax check
         run: |
-          mapfile -t files < <(find . -name '*.sh' -not -path './.git/*')
-          if ((${#files[@]})); then
-            bash -n "${files[@]}"
-          fi
+          while IFS= read -r -d '' file; do
+            bash -n -- "$file"
+          done < <(git ls-files -z -- '*.sh')
